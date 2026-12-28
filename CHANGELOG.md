@@ -11,6 +11,13 @@
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-28
+
+### 修复：插件激活期 JSON Schema 单类型校验失败
+
+- 修复 `lib/hub/remote-test-tools.js` 中 4 处 `output.schema` 属性使用 `type: ['string', 'null']` 类型数组导致 DSH 插件激活失败报错 `unsupported JSON schema: schema.properties.parentTaskId.type must be a single type string (type arrays are not supported)` 的问题（改为单一字符串 `{ type: 'string' }`，运行期 `null` 由 `dropNullForSchema` 自动剥离）。
+- 在 `test/output-contract.test.js` 与 `test/remote-test-e2e.test.js` 新增覆盖全部 29 个已注册工具的递归 JSON Schema 契约与 `null` 字段剥离回归测试。
+
 ## [0.11.0] - 2026-12-28
 
 ### 新增：DSH Remote M1 Core（跨设备测试与验收基础能力）
