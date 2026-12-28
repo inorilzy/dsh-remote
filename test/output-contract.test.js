@@ -24,6 +24,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { registerRemoteTools, withOutputContract } from '../lib/hub/tools.js'
 import { registerAdvancedTools } from '../lib/hub/advanced-tools.js'
+import { registerRemoteTestTools } from '../lib/hub/remote-test-tools.js'
 
 /** 复刻 dsh-tools 的 register() 前置校验；通过则返回 undefined，否则返回错误文本。 */
 function contractError(name, output) {
@@ -64,12 +65,22 @@ function collect() {
   }
   registerRemoteTools({ ctx, registry, pulls: {}, defaults: {} })
   registerAdvancedTools({ ctx, registry, stateDir: process.cwd() })
+  registerRemoteTestTools({
+    ctx,
+    manager: {
+      preview: () => ({}),
+      start: async () => ({}),
+      get: () => ({}),
+      collect: async () => ({}),
+      cancel: async () => ({}),
+    },
+  })
   return defs
 }
 
 test('every registered tool declares output { schema, render }', () => {
   const defs = collect()
-  assert.ok(defs.size >= 24, `应注册至少 24 个工具，实际 ${defs.size}`)
+  assert.ok(defs.size >= 29, `应注册至少 29 个工具，实际 ${defs.size}`)
   const broken = []
   for (const [name, def] of defs) {
     const err = contractError(name, def.output)

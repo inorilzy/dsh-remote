@@ -267,3 +267,26 @@ test('收口：reg 必须同时应用 dropNullForSchema 与 toPlainJson', () => 
     'dropNullForSchema 必须在 toPlainJson 之前（净化会丢弃 undefined）',
   )
 })
+
+test('收口：remote-test-tools.js 全部 5 个远程测试工具经 reg 注册并套用 dropNullForSchema + toPlainJson', () => {
+  const src = fs.readFileSync(path.join(HERE, '..', 'lib', 'hub', 'remote-test-tools.js'), 'utf8')
+  const names = [...src.matchAll(/name:\s*'(remote_test_[a-z_]+)'/g)].map((m) => m[1])
+  assert.deepEqual(
+    names.slice().sort(),
+    [
+      'remote_test_cancel',
+      'remote_test_collect',
+      'remote_test_get',
+      'remote_test_preview',
+      'remote_test_start',
+    ],
+    '应包含全部 5 个 remote_test_* 工具',
+  )
+  const regCalls = (src.match(/\r?\n {2}reg\(\{/g) || []).length
+  assert.equal(regCalls, 5, `应有 5 处直接 reg({...}) 调用，实际 ${regCalls}`)
+  const regStart = src.indexOf('const reg = (definition) => {')
+  assert.ok(regStart >= 0, 'remote-test-tools.js 应存在 reg 定义')
+  const regEnd = src.indexOf('\n  }', regStart)
+  const regBody = src.slice(regStart, regEnd)
+  assert.match(regBody, /toPlainJson\(\s*dropNullForSchema\(value,\s*schema\)\s*\)/, 'reg 必须先 dropNullForSchema 再 toPlainJson')
+})

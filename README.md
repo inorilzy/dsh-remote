@@ -16,7 +16,7 @@
 ┌─────────────── 主电脑（hub）────────────────┐
 │  DSH · 模型 · 会话日志 · 全部凭证            │
 │  ┌─ dsh-remote-agent ─────────────────────┐ │
-│  │ 24 个 remote_* 工具 + Web 面板          │ │
+│  │ 29 个 remote_* 工具 + Web 面板          │ │
 │  └────────────────────────────────────────┘ │
 └──────────────────▲──────────────────────────┘
                    │ 节点主动拨入（direct / relay）
@@ -283,7 +283,17 @@ node bin/dsh-remote-setup.js --doctor 你的配置.yml
 `remote_screenshot` 在 Windows 副机捕获完整虚拟桌面，返回 PNG 元数据、保存路径与 SHA256；
 图片分块经既有 E2E 通道传输，临时截图有大小、数量和 TTL 上限。非 Windows 节点会明确报告不支持。
 
-### 工具速查（共 24 个）
+### 十三、受限远程测试与一次性邀请配对（M1 Core）
+
+- **短期一次性邀请配对**：通过面板或 `/api/remote-agent/ui/invites/create` 生成默认 5 分钟过期的单次配对码（含 `inviteId`）；副机首次握手原子兑换为可撤销的独立设备凭据，重放立即拒绝，设备撤销即时断连并阻断重连，原始 token 永不出现在列表或日志中。
+- **5 个受限远程测试工具**：
+  - `remote_test_preview`：生成冻结的五段预览（目标、测试包校验和、需求、交付证据、影响范围），绝不安装或派发。
+  - `remote_test_start`：严格校验服务端持久化的受信任审批记录（拒绝模型自报批准），按 `requestId` 幂等去重。
+  - `remote_test_get`：返回四维状态（`exec` / `conn` / `evidence` / `verdict`）与按 `cursor` 单调递增的事件增量。
+  - `remote_test_collect`：仅拉取 `final` 证据，逐文件校验 SHA-256 后原子落盘，支持按 `evidenceIds` 靶向补拉，并按 `FAIL > NOT_RUN > PASS` 裁决（包或版本不符必判 `NOT_RUN`）。
+  - `remote_test_cancel`：幂等取消，已处于终态时保持原状与既有裁决。
+
+### 工具速查（共 29 个）
 
 | 类别 | 工具 |
 |---|---|
@@ -293,6 +303,7 @@ node bin/dsh-remote-setup.js --doctor 你的配置.yml
 | **后台管理** | `remote_agents`（list / status / wait）· `remote_selfcheck`（真实环境自检）|
 | **审批** | `remote_task` 的 `approval: 'manual'` 会挂起 → 面板或工具批准/拒绝 |
 | **结果** | `remote_handoff`（结果卡）· `remote_manifest`（产物清单）· `remote_pull`（拉成品）· `remote_purge`（清理）|
+| **远程测试** | `remote_test_preview` · `remote_test_start` · `remote_test_get` · `remote_test_collect` · `remote_test_cancel` |
 | **文件（只读）** | `remote_ls` · `remote_read` · `remote_grep` · `remote_tree` |
 | **双向文件与桌面** | `remote_file`（stat / send / fetch）· `remote_screenshot`（Windows）|
 | **文件（写入）** | `remote_write` · `remote_mkdir` · `remote_move` · `remote_delete` —— **必须传 `confirm: "yes"`**；默认不覆盖、不递归删 |
@@ -671,7 +682,7 @@ sessionGate: true
 | 路径 | 作用 |
 |---|---|
 | `lib/index.js` | 插件入口（角色分发器：`role: auto` / `hub` / `worker` / `both`） |
-| `lib/hub/**` | 主机侧：节点注册表、**24 个工具**、subagent provider、UI 路由、环境体检 |
+| `lib/hub/**` | 主机侧：节点注册表、**29 个工具**、subagent provider、UI 路由、环境体检 |
 | `lib/hub/views.js` | **投影共享层** —— 工具与 UI 用同一份字段白名单 |
 | `lib/node/**` | 副机侧：拨入、任务引擎、产物服务、exec/agent 双后端、SMB 共享、文件读写、进程诊断 |
 | `lib/env-check.js` | 环境体检（命令行与面板共用一份逻辑） |
