@@ -321,6 +321,28 @@ test('e2e: full remote_test lifecycle with isolated W01 evidence, SHA-256 verifi
   const env = await createLoopbackHub(t, { root, nodeToken: 'nt_rt_full' })
 
   assert.equal(env.toolDefs.size, 29, 'Hub must register all 29 tools including 5 remote_test_* tools')
+  const assertSingleTypeSchema = (node, schemaPath) => {
+    assert.ok(node && typeof node === 'object' && !Array.isArray(node), `${schemaPath} must be an object`)
+    if (Object.hasOwn(node, 'type')) {
+      assert.equal(typeof node.type, 'string', `${schemaPath}.type must be a single string, not ${JSON.stringify(node.type)}`)
+      assert.notEqual(node.type, 'null', `${schemaPath}.type must not be 'null'`)
+    }
+    if (node.properties && typeof node.properties === 'object') {
+      for (const [k, sub] of Object.entries(node.properties)) {
+        assertSingleTypeSchema(sub, `${schemaPath}.properties.${k}`)
+      }
+    }
+    if (node.items && typeof node.items === 'object') {
+      assertSingleTypeSchema(node.items, `${schemaPath}.items`)
+    }
+    if (Array.isArray(node.oneOf)) {
+      node.oneOf.forEach((branch, idx) => assertSingleTypeSchema(branch, `${schemaPath}.oneOf[${idx}]`))
+    }
+  }
+  for (const [name, def] of env.toolDefs) {
+    assertSingleTypeSchema(def.parameters, `${name}.parameters`)
+    assertSingleTypeSchema(def.output?.schema, `${name}.output.schema`)
+  }
 
   const workerStateDir = path.join(root, 'worker-state')
   const workerRoot = path.join(root, 'worker-root')
@@ -405,6 +427,7 @@ test('e2e: full remote_test lifecycle with isolated W01 evidence, SHA-256 verifi
     timeoutSeconds: 120,
   })
   assert.ok(preview.previewId.startsWith('prev-'))
+  assert.equal('parentTaskId' in preview, false, 'remote_test_preview must omit null parentTaskId')
   assert.equal(preview.approval.status, 'pending')
   assert.equal(preview.spec.package.sha256, expectedTarballSha)
   assert.equal(preview.spec.package.bytes, tarballBytes.length)
@@ -450,6 +473,7 @@ test('e2e: full remote_test lifecycle with isolated W01 evidence, SHA-256 verifi
   }, { label: 'remote test finished' })
 
   assert.ok(finalSnap.events.length >= 2)
+  assert.equal('parentTaskId' in finalSnap, false, 'remote_test_get must omit null parentTaskId')
   for (let i = 1; i < finalSnap.events.length; i += 1) {
     assert.ok(finalSnap.events[i].seq > finalSnap.events[i - 1].seq, 'event seq must be strictly monotonic')
   }
