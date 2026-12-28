@@ -30,7 +30,7 @@
 
 | | |
 |---|---|
-| **状态** | 0.10.1 —— 任务委派、真实自检、双向文件、桌面截图与后台管理；CI 覆盖 Windows / macOS / Linux |
+| **状态** | 0.11.0 —— 任务委派、真实自检、双向文件、桌面截图、后台管理与 DSH Remote M1 Core（一次性邀请配对、隔离测试执行与证据核验）；CI 覆盖 Windows / macOS / Linux |
 | **DSH** | 桌面版 / CLI，0.2.0-rc.2 验证 |
 | **平台** | Windows（全量验证）· Linux / macOS（CI 覆盖）|
 | **依赖** | DSH 提供 `@deepseek-ai/schemastery`；其余运行时代码只用 `node:` 内置模块 |

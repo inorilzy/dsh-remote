@@ -11,6 +11,17 @@
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-28
+
+### 新增：DSH Remote M1 Core（跨设备测试与验收基础能力）
+
+- **共享测试契约与裁决引擎**（`lib/remote-test-contract.js`）：定义 `schemaVersion: 1`、四维状态（执行 / 连接 / 证据 / 验收）、单调 `seq` 事件流合并（去重、缺口检测、终态锁定）、路径安全清单校验与 `FAIL > NOT_RUN > PASS` 裁决（包或版本不符记 `NOT_RUN`）。
+- **短期一次性邀请配对与设备撤销**（`lib/pairing.js`、`lib/hub/invite-store.js`）：扩展 `v: 1` 配对码支持可选 `inviteId`（保持零依赖与向后兼容）；Hub 支持默认 5 分钟 TTL 一次性邀请、单次兑换签发可撤销设备凭据、SHA-256 哈希落盘脱敏（明文口令不落盘不回显）与 R06 六态推导，并在独立监听与 `webServer` 升级双通道鉴权。
+- **Hub 远程测试管理器与 5 个受限工具**（`lib/hub/remote-test-manager.js`、`lib/hub/remote-test-tools.js`）：新增 `remote_test_preview`、`remote_test_start`、`remote_test_get`、`remote_test_collect`、`remote_test_cancel`（总工具数 24 → 29）；强制受信任审批记录（拒绝模型自报已批准）、`requestId` 跨重启幂等去重、`taskId ↔ remoteTaskId` 持久映射、事件游标分页、仅拉取 `final` 证据并经 SHA-256 校验原子落盘、缺件靶向补取、幂等取消与 `retest`。
+- **Worker 隔离测试执行与证据封存**（`lib/node/remote-test-runner.js`、`lib/node/index.js`）：按 `<stateDir>/test-runs/<taskId>/attempt-<attempt>/` 隔离 `DSH_HOME` / profile / 工作目录并剥离宿主敏感环境变量；强校验 `DSH_TEST_TARBALL`（缺失或摘要不符立即 `PACKAGE_MISMATCH` 阻断且不重打包）；无论成功、中断或启动前失败均封存 `report.json`、脱敏 `run.txt`、`evidence/*.png` 与不含自身摘要的 `manifest.json`。
+- **Web 面板与受保护 UI 路由**（`lib/hub/ui-routes.js`、`lib/client.js`）：新增 14 条受围栏保护的 `/api/remote-agent/ui/*` 路由（含已验截图 `nosniff` 输出），面板新增一次性邀请生成/复制/撤销、设备撤销与 R06 状态徽标、五区预览审批、4D 任务卡与证据详情查看。
+- **测试覆盖**：新增 6 套单测与真实回环 Hub+Worker 端到端测试（`test/remote-test-*.test.js`、`test/invite-store.test.js`）。
+
 ### 可靠性
 
 - 派单确认超时改用稳定的 `task-accept-timeout` 错误码识别；即使错误文案变化，也会保留可查询的 taskId 并如实标记结果不确定，同时不吞掉取消或其他异常。
