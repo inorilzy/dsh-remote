@@ -167,7 +167,7 @@ test('task-store 的 prune 必须有调用方（否则终态记录无限累积�
 
 /* ─── 6. agent 的模型选择必须显式带上 ─── */
 
-test('runner.js：createAgent 必须带上默认模型选择', () => {
+test('runner.js：agents.create 必须带上默认模型选择', () => {
   const code = stripComments(read('lib/node/runner.js'))
   // 必须从 agentDefaultModel 取选择
   assert.match(code, /ctx\.get\(['"]agentDefaultModel['"]\)/, '应从 agentDefaultModel 取默认模型')
@@ -178,7 +178,7 @@ test('runner.js：createAgent 必须带上默认模型选择', () => {
     'agentOptions 不能写死 undefined —— personafix 段的 {{model}} 会没有值',
   )
   // 要真的传进去
-  assert.match(code, /agentOptions,/, '应把取到的 agentOptions 传给 createAgent')
+  assert.match(code, /agentOptions,/, '应把取到的 agentOptions 传给 agents.create')
 })
 
 test('runner.js：agentOptions 的 provider/model 必须成对', () => {

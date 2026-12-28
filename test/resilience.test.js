@@ -277,7 +277,7 @@ test('[E3-1 回归] InProcessRunner 用 ctx.get 探测服务，属性访问抛�
   assert.equal(picked.kind, 'headless', 'E3-1 修复：服务缺失时回退 headless 后端')
 
   // (c) 服务齐全的 ctx：available 为 true
-  const full = makeCordisLikeCtx({ agentLoop: { createAgent: async () => ({}) }, sessions: { get: () => undefined } })
+  const full = makeCordisLikeCtx({ agentLoop: {}, agents: { create: async () => ({}) }, sessions: { get: () => undefined } })
   const r2 = new InProcessRunner({ ctx: full, nodeId: 'n' })
   assert.equal(r2.available, true, '服务齐全时 available=true')
 

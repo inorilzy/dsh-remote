@@ -11,6 +11,14 @@
 
 ## [Unreleased]
 
+## [0.11.2] - 2026-12-28
+
+### 修复：新版 DSH 上 agent 任务全部失败
+
+- 修复副机 agent 任务报 `agentLoop.createAgent is not a function`：DSH 在 v0.2.3-alpha.4 之后移除了该方法，改用 `ctx.agents.create()`。
+- 创建 agent 时挂载副机的默认 agent preset。新版 DSH 的 shell / 文件等工具由 preset 提供，不挂载时任务会显示成功，但 agent 没有任何工具。
+- 可用性探测改为检查 `agents.create`，接口缺失时自检不再误报 ready。
+
 ## [0.11.1] - 2026-12-28
 
 ### 修复：插件激活期 JSON Schema 单类型校验失败

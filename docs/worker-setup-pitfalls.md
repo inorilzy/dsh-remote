@@ -65,7 +65,7 @@ agent 自己的输出：
 | 服务 | 为什么需要 |
 |---|---|
 | `tools` | agent 的 ctx 继承它 → shell / 文件工具可用 |
-| `agentLoop` | 起 agent 会话（`createAgent`） |
+| `agentLoop` | 起 agent 会话（为 `ctx.agents.create()` 提供工厂） |
 | `sessions` | 拿 session |
 
 ### 排查方法
