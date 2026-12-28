@@ -176,8 +176,8 @@ test('回归：applyHub 在缺 tools 的 inject 下**不再抛错**（容错生�
   assert.equal(ctxA.registered.tools.length, 0, '缺 tools 时应没有工具')
   assert.ok(ctxA.registered.routes.length > 0, '缺 tools 时路由仍应注册')
 
-  // 齐全：24 个工具（原 19 + 自检/后台管理/中断 + 文件互传 + 截图）
+  // 齐全：29 个工具（原 19 + 自检/后台管理/中断 + 文件互传 + 截图 + 5 个远程测试工具）
   const ctxB = makeCtx(['webServer', 'tools', 'systemPrompt'])
   applyHub(ctxB, { role: 'hub', nodeToken: 'nt_x' })
-  assert.equal(ctxB.registered.tools.length, 24, 'inject 齐全时应有 24 个工具')
+  assert.equal(ctxB.registered.tools.length, 29, 'inject 齐全时应有 29 个工具')
 })

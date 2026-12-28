@@ -1083,25 +1083,29 @@ check('65', 'eslint 严格档：lint script + 配置文件 + CI job 三件套齐
 {
   const toolsSrc = read('lib/hub/tools.js')
   const advancedToolsSrc = read('lib/hub/advanced-tools.js')
+  const remoteTestToolsSrc = read('lib/hub/remote-test-tools.js')
   const rootReadme2 = read('README.md')
 
-  // 数实际注册：三种注册入口都要算进来（2026-10-20 加了 writeOp 与进程工具）
+  // 数实际注册：四类注册入口都要算进来（任务/进程、只读文件、写操作、高级工具、远程测试工具）
   //   · `reg(`      —— 任务工具 + 进程诊断工具
   //   · `fsOp(`     —— 只读文件工具
   //   · `writeOp(`  —— 写操作文件工具
+  //   · `advanced`  —— 双向文件 + 桌面截图
+  //   · `remoteTest` —— 5 个受限远程测试工具
   const regCount = (toolsSrc.match(/^\s{2}reg\(/gm) || []).length
   const fsOpCount = (toolsSrc.match(/^\s{2}fsOp\(/gm) || []).length
   const writeOpCount = (toolsSrc.match(/^\s{2}writeOp\(/gm) || []).length
   const advancedCount = (advancedToolsSrc.match(/^\s{2}reg\(/gm) || []).length
-  const actual = regCount + fsOpCount + writeOpCount + advancedCount
+  const remoteTestCount = (remoteTestToolsSrc.match(/^\s{2}reg\(/gm) || []).length
+  const actual = regCount + fsOpCount + writeOpCount + advancedCount + remoteTestCount
 
-  // 从 README 里抽声明（形如「12 个 remote_* 工具」或「工具速查（共 12 个）」）
+  // 从 README 里抽声明（形如「29 个 remote_* 工具」或「工具速查（共 29 个）」）
   const m = /(?:共\s*(\d+)\s*个|(\d+)\s*个\s*remote_\*)/.exec(rootReadme2)
   const declared = m ? Number(m[1] ?? m[2]) : null
 
   check('83', 'README 声明的工具数量等于代码里实际注册的数量',
     declared !== null && declared === actual,
-    `lib/hub（实际 ${actual} 个：reg=${regCount} + fsOp=${fsOpCount} + writeOp=${writeOpCount} + advanced=${advancedCount}）`
+    `lib/hub（实际 ${actual} 个：reg=${regCount} + fsOp=${fsOpCount} + writeOp=${writeOpCount} + advanced=${advancedCount} + remoteTest=${remoteTestCount}）`
     + ` vs README.md（声明 ${declared === null ? '未找到' : declared} 个）`)
 }
 
